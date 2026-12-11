@@ -1,165 +1,110 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html dir="rtl" lang="ar">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>دعوة زفاف وافي وأبرار</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>بطاقة الدخول</title>
   <style>
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    html, body {
       margin: 0;
       padding: 0;
-    }
-
-    body {
-      min-height: 100dvh;
-      background: #f5efe6;
+      width: 100%;
+      min-height: 100svh;
+      background: #1c070a;
+      font-family: Tahoma, Arial, sans-serif;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      font-family: 'Tajawal', sans-serif;
     }
 
+    /* تصميم بطاقة الحضور (مطابق لكودك الأصلي تمامًا) */
     .card {
-      width: 100%;
-      max-width: 410px;
-      max-height: 94dvh;
+      position: relative;
+      width: min(92vw, 400px);
       aspect-ratio: 9 / 16;
-      background-color: #6b1d2f;
-      background-image: url('bg.png');
-      background-size: cover;
-      background-position: center;
-      border-radius: 22px;
-      box-shadow: 0 14px 36px rgba(60, 14, 24, 0.25);
-      border: 1.5px solid #d8c39e;
-      padding: 24px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      color: #f8f1e5;
-      position: relative;
+      border-radius: 18px;
       overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+      background: #2b090e;
     }
-
-    .card::before {
-      content: "";
+    .bg-img {
       position: absolute;
-      inset: 10px;
-      border: 1px solid rgba(216, 195, 158, 0.45);
-      border-radius: 15px;
-      pointer-events: none;
-    }
-
-    .content {
-      position: relative;
-      z-index: 2;
+      inset: 0;
       width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .overlay-group {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      width: 85%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      text-align: center;
     }
-
-    .couple {
-      font-family: 'Amiri', serif;
-      font-size: clamp(1.7rem, 5vw, 2.15rem);
-      font-weight: 700;
-      color: #f3dfb9;
-      letter-spacing: 0.5px;
+    .qr {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      border: 2px solid #e6c89c;
+      padding: 4px;
+      background: #f8f1e7;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.45);
+      margin-bottom: 6px;
     }
-
-    .divider {
-      width: 90px;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #d8c39e, transparent);
-      margin: 2px 0;
-    }
-
-    .subtitle {
-      font-size: 0.95rem;
-      color: #f2e6d5;
-      opacity: 0.92;
-    }
-
-    .guest-box {
-      background: rgba(248, 241, 229, 0.1);
-      border: 1px solid rgba(216, 195, 158, 0.35);
-      border-radius: 14px;
-      padding: 12px 16px;
-      width: 92%;
-    }
-
     .guest-name {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 4px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #f5dec0;
+      margin: 2px 0;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
     }
-
     .guest-count {
-      font-size: 0.92rem;
-      color: #f3dfb9;
+      font-size: 12.5px;
+      color: #e6c89c;
+      margin: 1px 0;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
     }
-
-    .qr-wrapper {
-      background: #ffffff;
-      padding: 11px;
-      border-radius: 16px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-      border: 2px solid #d8c39e;
-      margin: 4px 0;
-    }
-
-    #qrcode img,
-    #qrcode canvas {
-      display: block;
-      width: 155px;
-      height: 155px;
-    }
-
     .note {
-      font-size: 0.85rem;
-      line-height: 1.6;
-      color: #f3e8d7;
-      max-width: 88%;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #f5dec0;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(230,200,156,0.3);
+      padding: 8px 16px;
+      border-radius: 20px;
+      text-align: center;
     }
 
-    .details {
-      font-size: 0.82rem;
-      color: #e6cfa7;
-      margin-top: 2px;
-    }
-
-    /* تنسيق حالة الاعتذار */
+    /* تصميم صندوق الاعتذار (مطابق لكودك الأصلي تمامًا) */
     .apology-box {
-      background: rgba(248, 241, 229, 0.1);
-      border: 1px solid rgba(216, 195, 158, 0.4);
-      border-radius: 16px;
-      padding: 20px 18px;
-      width: 92%;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      max-width: 400px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(230, 200, 156, 0.35);
+      border-radius: 18px;
+      padding: 35px 25px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.6);
+      color: #f5dec0;
+      text-align: center;
     }
-
-    .apology-title {
-      font-family: 'Amiri', serif;
-      font-size: 1.45rem;
-      color: #f3dfb9;
-      font-weight: 700;
+    .apology-box h2 {
+      color: #e6c89c;
+      margin-top: 0;
+      font-size: 22px;
     }
-
-    .apology-text {
-      font-size: 0.95rem;
-      line-height: 1.75;
-      color: #f8f1e5;
+    .apology-box p {
+      font-size: 16px;
+      line-height: 1.8;
+      margin-bottom: 0;
     }
 
     .hidden {
@@ -168,79 +113,66 @@
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="content">
-      <div class="couple">وافي &amp; أبرار</div>
-      <div class="divider"></div>
 
-      <!-- حالة الحضور (QR Code) -->
-      <div id="attend-section" class="content">
-        <div class="subtitle">بطاقة دخول خاصة</div>
-
-        <div class="guest-box">
-          <div class="guest-name" id="guest-name">ضيفنا الكريم</div>
-          <div class="guest-count" id="guest-count">عدد المرافقين: 0</div>
-        </div>
-
-        <div class="qr-wrapper">
-          <div id="qrcode"></div>
-        </div>
-
-        <p class="note">
-          يُرجى إبراز رمز الدخول عند بوابة القاعة<br />
-          الرمز صالح للدخول مرة واحدة فقط
-        </p>
-
-        <div class="details">الخميس 14 / 01 / 2027 • قاعة ليالي - حفر الباطن</div>
-      </div>
-
-      <!-- حالة الاعتذار -->
-      <div id="apology-section" class="content hidden">
-        <div class="apology-box">
-          <div class="apology-title" id="apology-name">عزيزتنا</div>
-          <p class="apology-text">
-            شكرًا لإبلاغنا باعتذاركِ، وسنفتقد وجودكِ الجميل بيننا في هذه الليلة المميزة.
-            نتمنى لكِ دوام السعادة والتوفيق، ونلقاكِ في أفراح قادمة بإذن الله.
-          </p>
-        </div>
-        <div class="details">مع خالص المحبة • وافي وأبرار</div>
+  <!-- 1. قسم بطاقة الحضور -->
+  <div id="attend-view" style="display: flex; flex-direction: column; align-items: center;">
+    <div class="card">
+      <img class="bg-img" src="https://i.ibb.co/svTyQx0k/Add-a-heading.png" alt="تصميم البطاقة" />
+      <div class="overlay-group">
+        <img id="qr-img" class="qr" src="" alt="QR Code" />
+        <div id="guest-name" class="guest-name">المكرمة: ضيفتنا الكريمة</div>
+        <div id="guest-count" class="guest-count">عدد المرافقين: 0</div>
       </div>
     </div>
+    <div class="note">يرجى حفظ لقطة شاشة (Screenshot) لإبرازها عند الدخول</div>
+  </div>
+
+  <!-- 2. قسم الاعتذار -->
+  <div id="apology-view" class="apology-box hidden">
+    <h2 id="apology-title">المكرمة: ضيفتنا الكريمة</h2>
+    <p>شكرًا لإبلاغنا، ونتفهم اعتذارك بكل ود.<br>نسعد بلقائك في مناسبات قادمة بإذن الله 🤍</p>
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzvQMwVIhCml3aHTwyYvWl5HYlTRRaZ0fp1GamCE0uURZ-gGYBMW1zjB-GBu1gKZPZ4/exec";
+    var webAppUrl = "https://script.google.com/macros/s/AKfycbzvQMwVIhCml3aHTwyYvWl5HYlTRRaZ0fp1GamCE0uURZ-gGYBMW1zjB-GBu1gKZPZ4/exec";
 
-    const params = new URLSearchParams(window.location.search);
-    const id = params.get("id") || "";
-    const name = params.get("name") || "ضيفنا الكريم";
-    const guests = params.get("guests") || "0";
-    const attend = (params.get("attend") || "1").trim();
+    var params = new URLSearchParams(window.location.search);
+    var id = (params.get("id") || "").trim();
+    var nameParam = (params.get("name") || "ضيفتنا الكريمة").trim();
+    var guestsParam = (params.get("guests") || "0").trim();
+    var attendCode = (params.get("attend") || "1").trim();
 
-    const attendSection = document.getElementById("attend-section");
-    const apologySection = document.getElementById("apology-section");
+    if (guestsParam === "") {
+      guestsParam = "0";
+    }
 
-    // التحقق من حالة الاعتذار (0 أو نص يحتوي على اعتذر)
-    if (attend === "0" || attend.includes("اعتذر") || attend.includes("أعتذر")) {
-      attendSection.classList.add("hidden");
-      apologySection.classList.remove("hidden");
-      document.getElementById("apology-name").textContent = "عزيزتنا " + name;
+    // نفس شرطك الأصلي: 1 أو نعم/سأحضر = حضور، غير ذلك (مثل 0 أو اعتذر) = اعتذار
+    var isAttending = (
+      attendCode === "1" ||
+      attendCode === "1.0" ||
+      attendCode.indexOf("نعم") !== -1 ||
+      attendCode.indexOf("سأحضر") !== -1
+    );
+
+    var attendView = document.getElementById("attend-view");
+    var apologyView = document.getElementById("apology-view");
+
+    if (!isAttending) {
+      document.title = "شكرًا لتواصلك";
+      attendView.classList.add("hidden");
+      apologyView.classList.remove("hidden");
+      document.getElementById("apology-title").textContent = "المكرمة: " + nameParam;
     } else {
-      attendSection.classList.remove("hidden");
-      apologySection.classList.add("hidden");
+      document.title = "بطاقة الدخول";
+      attendView.classList.remove("hidden");
+      apologyView.classList.add("hidden");
 
-      document.getElementById("guest-name").textContent = name;
-      document.getElementById("guest-count").textContent = "عدد المرافقين: " + guests;
+      document.getElementById("guest-name").textContent = "المكرمة: " + nameParam;
+      document.getElementById("guest-count").textContent = "عدد المرافقين: " + guestsParam;
 
-      const scanUrl = `${SCRIPT_URL}?id=${encodeURIComponent(id)}`;
-      new QRCode(document.getElementById("qrcode"), {
-        text: scanUrl,
-        width: 155,
-        height: 155,
-        colorDark: "#3b0d18",
-        colorLight: "#ffffff",
-        correctLevel: QRCode.CorrectLevel.H
-      });
+      var scanLink = webAppUrl + "?mode=scan&id=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(nameParam);
+      var qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=220x220&color=4a0e17&bgcolor=f8f1e7&data=" + encodeURIComponent(scanLink);
+      document.getElementById("qr-img").src = qrUrl;
     }
   </script>
 </body>
