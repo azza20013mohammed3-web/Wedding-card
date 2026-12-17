@@ -18,15 +18,61 @@
       background: transparent;
       font-family: 'Tajawal', sans-serif;
       color: #3b0d18;
-      padding: 12px 8px;
+      padding: 16px 10px 32px;
+      overflow-x: hidden;
+    }
+
+    /* طبقة القلوب والورود المتساقطة ببطء */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .falling-item {
+      position: absolute;
+      top: -40px;
+      user-select: none;
+      will-change: transform, opacity;
+      animation-name: slowFallAndSway;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+
+    @keyframes slowFallAndSway {
+      0% {
+        transform: translate3d(0, -40px, 0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--item-opacity, 0.5);
+      }
+      50% {
+        transform: translate3d(var(--sway-x, 22px), 50vh, 0) rotate(160deg);
+      }
+      88% {
+        opacity: var(--item-opacity, 0.5);
+      }
+      100% {
+        transform: translate3d(calc(var(--sway-x, 22px) * -0.6), 108vh, 0) rotate(340deg);
+        opacity: 0;
+      }
+    }
+
+    /* حاوية الرسائل والأزرار فوق طبقة التساقط */
+    .page-wrapper {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
     .messages-list {
       display: flex;
       flex-direction: column;
       gap: 14px;
-      max-width: 680px;
-      margin: 0 auto;
     }
 
     .msg-card {
@@ -37,11 +83,20 @@
       padding: 16px 18px;
       box-shadow: 0 6px 18px rgba(59, 13, 24, 0.08);
       text-align: right;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .msg-content {
+      flex: 1;
+      min-width: 0;
     }
 
     .msg-author {
       font-family: 'Amiri', serif;
-      font-size: 1.2rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: #6b1d2f;
       margin-bottom: 6px;
@@ -52,6 +107,48 @@
       line-height: 1.75;
       color: #2b141a;
       white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .msg-avatar {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #6b1d2f;
+      color: #fdf6ec;
+      border: 1.5px solid #dec69f;
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(107, 29, 47, 0.18);
+    }
+
+    .load-more-wrap {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .load-more-btn {
+      background: #6b1d2f;
+      color: #fdf6ec;
+      border: 1px solid #dec69f;
+      border-radius: 999px;
+      padding: 10px 24px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(107, 29, 47, 0.18);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .load-more-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
     }
 
     .status-msg {
@@ -59,16 +156,27 @@
       padding: 24px 12px;
       font-size: 0.95rem;
       color: #6b1d2f;
+      background: rgba(253, 249, 243, 0.85);
+      border-radius: 14px;
     }
   </style>
 </head>
 <body>
-  <div id="container" class="messages-list">
-    <div class="status-msg">جاري تحميل رسائلكم الجميلة...</div>
+  <div class="floating-layer" id="floatingLayer" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+    <div id="container" class="messages-list">
+      <div class="status-msg">جاري تحميل رسائلكم الجميلة...</div>
+    </div>
+    <div id="loadMoreWrap" class="load-more-wrap"></div>
   </div>
 
   <script>
     const MESSAGES_URL = "https://script.google.com/macros/s/AKfycbzvQMwVIhCml3aHTwyYvWl5HYlTRRaZ0fp1GamCE0uURZ-gGYBMW1zjB-GBu1gKZPZ4/exec?mode=messages";
+    const PAGE_SIZE = 10;
+
+    let allMessages = [];
+    let visibleCount = PAGE_SIZE;
 
     function escapeHtml(text) {
       const div = document.createElement("div");
@@ -76,28 +184,96 @@
       return div.innerHTML;
     }
 
+    function getFirstLetter(name) {
+      const cleaned = String(name || "").trim();
+      return cleaned ? cleaned.charAt(0) : "🤍";
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("container");
+      const loadMoreWrap = document.getElementById("loadMoreWrap");
+
+      if (allMessages.length === 0) {
+        container.innerHTML = '<div class="status-msg">لا توجد رسائل منشورة بعد، كوني أول من يترك دعوة جميلة 🤍</div>';
+        loadMoreWrap.innerHTML = "";
+        return;
+      }
+
+      const slice = allMessages.slice(0, visibleCount);
+
+      container.innerHTML = slice.map(item => {
+        const authorName = item.name || "ضيفنا الكريم";
+        const initial = getFirstLetter(authorName);
+        return `
+          <div class="msg-card">
+            <div class="msg-content">
+              <div class="msg-author">${escapeHtml(authorName)}</div>
+              <div class="msg-body">${escapeHtml(item.message || "")}</div>
+            </div>
+            <div class="msg-avatar" aria-hidden="true">${escapeHtml(initial)}</div>
+          </div>
+        `;
+      }).join("");
+
+      const remaining = allMessages.length - visibleCount;
+      if (remaining > 0) {
+        const nextBatch = Math.min(PAGE_SIZE, remaining);
+        loadMoreWrap.innerHTML = `
+          <button type="button" class="load-more-btn" id="loadMoreBtn">
+            عرض ${nextBatch} رسائل أخرى (${remaining} متبقية)
+          </button>
+        `;
+        document.getElementById("loadMoreBtn").addEventListener("click", () => {
+          visibleCount += PAGE_SIZE;
+          renderMessages();
+        });
+      } else {
+        loadMoreWrap.innerHTML = "";
+      }
+    }
+
     fetch(MESSAGES_URL)
       .then(response => response.json())
       .then(data => {
-        const container = document.getElementById("container");
-        const list = (data && Array.isArray(data.messages)) ? data.messages : [];
-
-        if (list.length === 0) {
-          container.innerHTML = '<div class="status-msg">لا توجد رسائل منشورة بعد، كوني أول من يترك دعوة جميلة 🤍</div>';
-          return;
-        }
-
-        container.innerHTML = list.map(item => `
-          <div class="msg-card">
-            <div class="msg-author">${escapeHtml(item.name || "ضيفنا الكريم")}</div>
-            <div class="msg-body">${escapeHtml(item.message || "")}</div>
-          </div>
-        `).join("");
+        allMessages = (data && Array.isArray(data.messages)) ? data.messages : [];
+        visibleCount = PAGE_SIZE;
+        renderMessages();
       })
       .catch(() => {
         document.getElementById("container").innerHTML =
           '<div class="status-msg">تعذر تحميل الرسائل حاليًا، يُرجى المحاولة لاحقًا.</div>';
       });
+
+    // قلوب وورود تتساقط ببطء وباستمرار
+    (function initFloatingItems() {
+      const layer = document.getElementById("floatingLayer");
+      if (!layer) return;
+
+      const symbols = ["🤍", "🌸", "🩷", "🌹"];
+      const count = 14;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "falling-item";
+        el.textContent = symbols[i % symbols.length];
+
+        const size = 16 + Math.random() * 13;
+        const duration = 11 + Math.random() * 8;
+        const delay = -(Math.random() * duration);
+        const leftPercent = Math.random() * 96;
+        const sway = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 26);
+        const opacity = (0.35 + Math.random() * 0.28).toFixed(2);
+
+        el.style.left = leftPercent + "%";
+        el.style.fontSize = size + "px";
+        el.style.animationDuration = duration + "s";
+        el.style.animationDelay = delay + "s";
+        el.style.setProperty("--sway-x", sway + "px");
+        el.style.setProperty("--item-opacity", opacity);
+
+        layer.appendChild(el);
+      }
+    })();
   </script>
 </body>
 </html>
