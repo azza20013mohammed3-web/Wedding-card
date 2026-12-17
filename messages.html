@@ -89,7 +89,9 @@
       gap: 14px;
     }
 
+    /* الدائرة على اليمين والنص بجانبها نحو اليسار */
     .msg-card {
+      direction: ltr;
       background: #f2ead9;
       border: 1px solid #d5c7ad;
       border-radius: 16px;
@@ -97,12 +99,13 @@
       box-shadow: 0 4px 12px rgba(61, 44, 40, 0.06);
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 14px;
-      text-align: right;
     }
 
     .msg-content {
+      direction: rtl;
+      text-align: right;
       flex: 1;
       min-width: 0;
     }
